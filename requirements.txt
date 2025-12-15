@@ -1,0 +1,4 @@
+# pyobjc==12.1
+pyobjc-core==12.1
+pyobjc-framework-Cocoa==12.1
+pyobjc-framework-FSEvents==12.1
