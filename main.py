@@ -83,6 +83,8 @@ class AppDelegate(NSObject):
             self.current_token_state = get_current_token_state()
         except:
             logger.exception("token loading failed")
+        else:
+            logger.info("found SSO token at %s", self.current_token_state[0])
 
         sysbar = NSStatusBar.systemStatusBar()
         # must retain statusbar as instance var to prevent it leaking
