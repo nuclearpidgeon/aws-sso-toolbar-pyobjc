@@ -10,6 +10,7 @@ from Foundation import (
 from AppKit import (
     NSApplication, NSStatusBar, NSStatusItem, NSVariableStatusItemLength,
     NSApplicationActivationPolicyProhibited,
+    NSMenu, NSMenuItem,
     NSColor,
     NSForegroundColorAttributeName
 )
@@ -92,6 +93,16 @@ class AppDelegate(NSObject):
         # see https://stackoverflow.com/questions/141432
         self.statusbar = sysbar.statusItemWithLength_(NSVariableStatusItemLength)
 
+        self.menu = NSMenu()
+        self.statusbar.setMenu_(self.menu)
+        self.menuBtnQuit = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(
+            "Quit",
+            objc.selector(self.quitHandler_, signature=b'v@:@'),
+            ""
+        )
+        self.menuBtnQuit.setTarget_(self)
+        self.menu.addItem_(self.menuBtnQuit)
+
         if self.current_token_state is not None:
             now = datetime.now(tz=timezone.utc)
             logger.debug("\nnow=%r\ntoken=%r", now, self.current_token_state[2])
@@ -113,6 +124,12 @@ class AppDelegate(NSObject):
         else:
             self.statusbar.setTitle_("-- no token --")
         self.statusbar.setEnabled_(TRUE)
+
+    def quitHandler_(self, sender):
+        logger.info("quit requested")
+        # sys.exit() actually just straight up doesn't work in PyObjC -
+        # apparently this is the canonical way to quit an app
+        NSApplication.sharedApplication().terminate_(sender)
 
     def bootstrapTimerCallback(self):
         logger.info("bootstrap timer callback")
