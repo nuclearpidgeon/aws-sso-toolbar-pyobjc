@@ -26,14 +26,28 @@ NSApplicationDelegate = objc.protocolNamed('NSApplicationDelegate')
 def plural(n):
     return n, abs(n) != 1 and "s" or ""
 def timedelta_str(td, show_seconds=False):
-    # brutally but lovingly stolen from the python stdlib
-    mm, ss = divmod(td.seconds, 60)
+    # adapted from python stdlib (cpython Lib/_pydatetime.py)
+
+    # divmod will round down to -1 in <1 quotient cases for negative numbers
+    # (which usually leads to "-1 days" in small timedelta values).
+    # Get a total seconds amount to check for negativity, then use absolute
+    # val for calculating time components.
+    total_seconds = td.total_seconds()
+    if total_seconds < 0:
+        is_negative = True
+        total_seconds = abs(total_seconds)
+    else:
+        is_negative = False
+    mm, ss = divmod(total_seconds, 60)
     hh, mm = divmod(mm, 60)
+    dd, hh = divmod(hh, 24)
     s = "%dh %02dm" % (hh, mm)
     if show_seconds:
         s += " %02ds" % (ss,)
-    if td.days:
-        s = ("%d day%s, " % plural(td.days)) + s
+    if dd:
+        s = ("%d day%s, " % plural(dd)) + s
+    if is_negative:
+        s += " ago"
     return s
 
 def get_current_token_state():
